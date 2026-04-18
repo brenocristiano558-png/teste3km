@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Pace 3km</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 16px;
+            margin: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .resultado {
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #333;
+        }
+        .zona {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 4px solid #2a5298;
+            background: white;
+            border-radius: 8px;
+        }
+        .titulo-zona {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .card {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏃‍♂️ CALCULADORA DE PACE<br>Teste de 3km</h1>
+        
+        <div class="card">
+            <label>⏱️ Tempo no teste de 3km</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="minutos" placeholder="Minutos" style="width: 50%;">
+                <input type="number" id="segundos" placeholder="Segundos" style="width: 50%;" max="59">
+            </div>
+            
+            <label>❤️ Frequência Cardíaca Máxima (bpm)</label>
+            <input type="number" id="fcMax" placeholder="Ex: 185">
+            
+            <label>📅 Idade (opcional)</label>
+            <input type="number" id="idade" placeholder="Ex: 30">
+            
+            <button onclick="calcular()">📊 CALCULAR ZONAS</button>
+            
+            <div id="resultado" class="resultado"></div>
+        </div>
+        
+        <div class="card">
+            <div style="text-align: center; font-size: 12px; color: #666;">
+                Baseado em Jack Daniels - Running Formula<br>
+                Teste de 3km = esforço VO2max (Zona 5)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatarPace(segundos) {
+            let min = Math.floor(segundos / 60);
+            let seg = Math.round(segundos % 60);
+            if (seg === 60) {
+                min++;
+                seg = 0;
+            }
+            return `${min}:${seg < 10 ? '0' + seg : seg}`;
+        }
+        
+        function calcular() {
+            let minutos = parseInt(document.getElementById('minutos').value);
+            let segundos = parseInt(document.getElementById('segundos').value);
+            let fcMax = parseInt(document.getElementById('fcMax').value);
+            let idade = parseInt(document.getElementById('idade').value);
+            
+            // Validação
+            if (isNaN(minutos) || isNaN(segundos)) {
+                document.getElementById('resultado').innerHTML = 
+                    '<span style="color: red;">⚠️ Por favor, preencha o tempo do teste de 3km!</span>';
+                return;
+            }
+            
+            if (segundos >= 60) {
+                document.getElementById('resultado').innerHTML = 
+                    '<span style="color: red;">⚠️ Segundos devem ser menores que 60!</span>';
+                return;
+            }
+            
+            // Cálculos principais
+            let tempoTotalSeg = minutos * 60 + segundos;
+            let paceSegKm = tempoTotalSeg / 3;
+            let paceMin = Math.floor(paceSegKm / 60);
+            let paceSegNum = Math.round(paceSegKm % 60);
+            
+            // Zonas de pace (baseadas no teste de 3km)
+            let z1_min = paceSegKm * 1.40;
+            let z1_max = paceSegKm * 1.50;
+            let z2_min = paceSegKm * 1.20;
+            let z2_max = paceSegKm * 1.30;
+            let z3_min = paceSegKm * 1.05;
+            let z3_max = paceSegKm * 1.15;
+            let z4_min = paceSegKm * 1.00;
+            let z4_max = paceSegKm * 1.05;
+            let z5_min = paceSegKm * 0.95;
+            let z5_max = paceSegKm * 1.00;
+            
+            // Determinar nível
+            let nivel, corNivel;
+            if (paceSegKm < 210) {
+                nivel = "🏆 ELITE";
+                corNivel = "#gold";
+            } else if (paceSegKm < 240) {
+                nivel = "⚡ AVANÇADO";
+                corNivel = "#4CAF50";
+            } else if (paceSegKm < 270) {
+                nivel = "📈 INTERMEDIÁRIO";
+                corNivel = "#2196F3";
+            } else if (paceSegKm < 300) {
+                nivel = "🏃 INICIANTE";
+                corNivel = "#FF9800";
+            } else {
+                nivel = "🎽 RECREACIONAL";
+                corNivel = "#9E9E9E";
+            }
+            
+            // Volume semanal
+            let kmSemanal;
+            if (paceSegKm < 210) kmSemanal = 60;
+            else if (paceSegKm < 240) kmSemanal = 50;
+            else if (paceSegKm < 270) kmSemanal = 45;
+            else if (paceSegKm < 300) kmSemanal = 40;
+            else if (paceSegKm < 360) kmSemanal = 35;
+            else kmSemanal = 30;
+            
+            // Predição de provas
+            let tempo5km = tempoTotalSeg * Math.pow(5.0/3.0, 1.06);
+            let tempo10km = tempoTotalSeg * Math.pow(10.0/3.0, 1.06);
+            let tempoMeia = tempoTotalSeg * Math.pow(21.097/3.0, 1.07);
+            
+            let html = `
+                <div style="font-weight: bold; font-size: 16px; margin-bottom: 15px; text-align: center;">
+                    📊 RESULTADOS DO TESTE
+                </div>
+                <div style="background: white; padding: 10px; border-radius: 10px; margin-bottom: 15px;">
+                    <strong>Tempo 3km:</strong> ${minutos}:${segundos < 10 ? '0'+segundos : segundos}<br>
+                    <strong>Pace médio:</strong> ${paceMin}:${paceSegNum < 10 ? '0'+paceSegNum : paceSegNum}/km<br>
+                    <strong>Nível:</strong> <span style="color: ${corNivel}; font-weight: bold;">${nivel}</span><br>
+                    <strong>Volume semanal:</strong> ~${kmSemanal} km<br>
+                </div>
+                
+                <div style="font-weight: bold; font-size: 14px; margin: 15px 0 10px 0;">
+                    🎯 ZONAS DE PACE (min:seg/km)
+                </div>
+            `;
+            
+            // Adicionar zonas
+            const zonas = [
+                {nome: "Z1 - Recuperação", min: z1_min, max: z1_max, cor: "#9E9E9E", info: "40-50% mais lento que o teste"},
+                {nome: "Z2 - Aeróbico Leve", min: z2_min, max: z2_max, cor: "#4CAF50", info: "20-30% mais lento • 60-70% FCmax"},
+                {nome: "Z3 - Ritmo", min: z3_min, max: z3_max, cor: "#2196F3", info: "5-15% mais lento • 70-80% FCmax"},
+                {nome: "Z4 - Limiar", min: z4_min, max: z4_max, cor: "#FF9800", info: "Pace do teste a 5% mais lento • 80-90% FCmax"},
+                {nome: "Z5 - VO2max", min: z5_min, max: z5_max, cor: "#F44336", info: "Pace do teste de 3km • 90-100% FCmax"}
+            ];
+            
+            zonas.forEach(z => {
+                html += `
+                    <div class="zona" style="border-left-color: ${z.cor};">
+                        <div class="titulo-zona" style="color: ${z.cor};">${z.nome}</div>
+                        <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">
+                            ${formatarPace(z.min)} a ${formatarPace(z.max)}/km
+                        </div>
+                        <div style="font-size: 11px; color: #666;">${z.info}</div>
+                    </div>
+                `;
+            });
+            
+            // Zonas de FC se tiver FC max
+            if (fcMax && !isNaN(fcMax) && fcMax > 0) {
+                html += `
+                    <div style="font-weight: bold; font-size: 14px; margin: 15px 0 10px 0;">
+                        ❤️ ZONAS DE FREQUÊNCIA CARDÍACA (${fcMax} bpm)
+                    </div>
+                `;
+                
+                const zonasFc = [
+                    {nome: "Z1 - Recuperação", min: fcMax * 0.5, max: fcMax * 0.6, cor: "#9E9E9E"},
+                    {nome: "Z2 - Aeróbico Leve", min: fcMax * 0.6, max: fcMax * 0.7, cor: "#4CAF50"},
+                    {nome: "Z3 - Aeróbico Moderado", min: fcMax * 0.7, max: fcMax * 0.8, cor: "#2196F3"},
+                    {nome: "Z4 - Limiar", min: fcMax * 0.8, max: fcMax * 0.9, cor: "#FF9800"},
+                    {nome: "Z5 - Velocidade", min: fcMax * 0.9, max: fcMax, cor: "#F44336"}
+                ];
+                
+                zonasFc.forEach(z => {
+                    html += `
+                        <div class="zona" style="border-left-color: ${z.cor};">
+                            <div class="titulo-zona" style="color: ${z.cor};">${z.nome}</div>
+                            <div style="font-size: 16px; font-weight: bold;">
+                                ${Math.round(z.min)} - ${Math.round(z.max)} bpm
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Predição de provas
+            html += `
+                <div style="font-weight: bold; font-size: 14px; margin: 15px 0 10px 0;">
+                    🏆 PREDIÇÃO DE PROVAS (Jack Daniels)
+                </div>
+                <div class="zona" style="border-left-color: #9C27B0;">
+                    <div>5km: <strong>${Math.floor(tempo5km/60)}:${Math.round(tempo5km%60) < 10 ? '0'+Math.round(tempo5km%60) : Math.round(tempo5km%60)}</strong></div>
+                    <div>10km: <strong>${Math.floor(tempo10km/60)}:${Math.round(tempo10km%60) < 10 ? '0'+Math.round(tempo10km%60) : Math.round(tempo10km%60)}</strong></div>
+                    <div>21.1km (Meia): <strong>${Math.floor(tempoMeia/60)}:${Math.round(tempoMeia%60) < 10 ? '0'+Math.round(tempoMeia%60) : Math.round(tempoMeia%60)}</strong></div>
+                </div>
+                
+                <div style="font-weight: bold; font-size: 14px; margin: 15px 0 10px 0;">
+                    💡 RECOMENDAÇÕES
+                </div>
+                <div class="zona" style="border-left-color: #4CAF50;">
+                    ✓ 80% do volume semanal em Zona 2<br>
+                    ✓ 20% em Zona 4 e Zona 5<br>
+                    ✓ Descanso mínimo de 48h entre treinos intensos<br>
+                    ✓ Refazer teste a cada 4-6 semanas
+                </div>
+            `;
+            
+            document.getElementById('resultado').innerHTML = html;
+            
+            // Salvar no histórico local
+            salvarHistorico(minutos, segundos, paceSegKm, nivel);
+        }
+        
+        function salvarHistorico(min, seg, pace, nivel) {
+            let historico = localStorage.getItem('historico_pace');
+            let lista = historico ? JSON.parse(historico) : [];
+            lista.unshift({
+                data: new Date().toLocaleString(),
+                tempo: `${min}:${seg < 10 ? '0'+seg : seg}`,
+                pace: formatarPace(pace),
+                nivel: nivel
+            });
+            if (lista.length > 10) lista.pop();
+            localStorage.setItem('historico_pace', JSON.stringify(lista));
+        }
+        
+        // Carregar dados salvos ao iniciar
+        window.onload = function() {
+            let ultimoTeste = localStorage.getItem('ultimo_teste');
+            if (ultimoTeste) {
+                let dados = JSON.parse(ultimoTeste);
+                if (dados.minutos) document.getElementById('minutos').value = dados.minutos;
+                if (dados.segundos) document.getElementById('segundos').value = dados.segundos;
+                if (dados.fcMax) document.getElementById('fcMax').value = dados.fcMax;
+            }
+        };
+        
+        // Salvar dados ao sair
+        window.onbeforeunload = function() {
+            let minutos = document.getElementById('minutos').value;
+            let segundos = document.getElementById('segundos').value;
+            let fcMax = document.getElementById('fcMax').value;
+            if (minutos || segundos) {
+                localStorage.setItem('ultimo_teste', JSON.stringify({
+                    minutos: minutos,
+                    segundos: segundos,
+                    fcMax: fcMax
+                }));
+            }
+        };
+    </script>
+</body>
+</html>
